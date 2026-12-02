@@ -20,7 +20,6 @@
   
   <!-- Leaflet.js 互動地圖 -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>if (typeof L === 'undefined') document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"><\/script>');</script>
 
@@ -120,7 +119,7 @@
         </div>
         <div>
           <h1 class="text-base sm:text-xl font-extrabold text-slate-800 tracking-tight flex items-center gap-2">
-            <span id="txtWelcomeName">歡迎回來</span><span class="text-[9px] text-indigo-500 font-bold ml-1">V6.6</span>
+            <span id="txtWelcomeName">歡迎回來</span><span class="text-[9px] text-indigo-500 font-bold ml-1">V6.7</span>
             <span id="roleBadge" class="hidden bg-amber-100 text-amber-700 text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-wider border border-amber-200">Admin</span>
           </h1>
           <p class="text-[11px] sm:text-xs text-slate-500 font-medium mt-0.5">今天也要活力滿滿喔！🚀</p>
@@ -345,7 +344,9 @@
         <div id="calendarGrid" class="grid grid-cols-7 gap-1 sm:gap-2 auto-rows-fr"></div>
 
         <!-- V6.6：唯一操作列，保持在月曆最下方；此處不能再另放排班或提交按鈕 -->
-        <div id="v66CalendarActions" class="mt-4 pt-4 border-t border-slate-100 grid grid-cols-2 sm:grid-cols-4 gap-2 w-full">
+        <div id="v66CalendarActions" class="mt-4 pt-4 border-t border-slate-100 grid grid-cols-2 sm:grid-cols-3 gap-2 w-full">
+          <button onclick="v67OpenTeamLeave()" class="min-w-0 rounded-xl bg-amber-500 hover:bg-amber-600 text-white px-2 py-3 text-xs sm:text-sm font-bold flex justify-center items-center gap-1.5"><i class="fa-solid fa-users-viewfinder"></i><span>全員休假總覽</span></button>
+          <button onclick="v67PrintMonthlyReport()" class="min-w-0 rounded-xl bg-slate-800 hover:bg-slate-900 text-white px-2 py-3 text-xs sm:text-sm font-bold flex justify-center items-center gap-1.5"><i class="fa-solid fa-print"></i><span>列印本月考勤</span></button>
           <button onclick="openPayrollModal()" class="min-w-0 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white px-2 py-3 text-xs sm:text-sm font-bold flex justify-center items-center gap-1.5"><i class="fa-solid fa-file-invoice-dollar"></i><span>薪資報表</span></button>
           <button onclick="openSingleLeaveModal()" class="min-w-0 rounded-xl bg-indigo-50 border border-indigo-200 hover:bg-indigo-100 text-indigo-700 px-2 py-3 text-xs sm:text-sm font-bold flex justify-center items-center gap-1.5"><i class="fa-solid fa-file-signature"></i><span>請假／特休</span></button>
           <button id="btnToggleShiftMode" onclick="v65SchedulePrimaryAction()" class="min-w-0 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white px-2 py-3 text-xs sm:text-sm font-bold flex justify-center items-center gap-1.5"><i class="fa-solid fa-calendar-check"></i><span id="txtShiftModeBtnLabel">排班模式</span></button>
@@ -394,7 +395,7 @@
       <h3 class="text-lg font-black text-slate-800 mb-1 flex items-center gap-2">
         <i class="fa-solid fa-calculator text-indigo-600"></i> 本月加班費試算 (勞基法)
       </h3>
-      <p class="text-xs text-slate-500 mb-4 font-medium">依據勞基法延伸工時倍率 (前2小時1.34 / 3~4小時1.67)</p>
+      <p class="text-xs text-slate-500 mb-4 font-medium">依據勞基法延長工時倍率（前2小時 4/3 倍、第3~4小時 5/3 倍，與薪資報表一致）</p>
       
       <div class="space-y-4">
         <div>
@@ -405,12 +406,12 @@
 
         <div class="bg-indigo-50/70 p-3.5 rounded-2xl border border-indigo-100 space-y-2 text-xs">
           <div class="flex justify-between items-center text-slate-700 font-medium">
-            <span>前 2 小時加班 (1.34倍)：</span>
-            <span class="font-bold font-mono"><span id="lblOtTier1Hours">0</span> 小時 × 1.34 = <span id="lblOtTier1Amount" class="text-indigo-600 font-extrabold">0</span> 元</span>
+            <span>前 2 小時加班 (4/3倍)：</span>
+            <span class="font-bold font-mono"><span id="lblOtTier1Hours">0</span> 小時 × 4/3 = <span id="lblOtTier1Amount" class="text-indigo-600 font-extrabold">0</span> 元</span>
           </div>
           <div class="flex justify-between items-center text-slate-700 font-medium">
-            <span>第 3~4 小時加班 (1.67倍)：</span>
-            <span class="font-bold font-mono"><span id="lblOtTier2Hours">0</span> 小時 × 1.67 = <span id="lblOtTier2Amount" class="text-indigo-600 font-extrabold">0</span> 元</span>
+            <span>第 3~4 小時加班 (5/3倍)：</span>
+            <span class="font-bold font-mono"><span id="lblOtTier2Hours">0</span> 小時 × 5/3 = <span id="lblOtTier2Amount" class="text-indigo-600 font-extrabold">0</span> 元</span>
           </div>
           <div class="pt-2 border-t border-indigo-200/60 flex justify-between items-center text-sm font-black text-slate-800">
             <span>本月加班費合計：</span>
@@ -528,6 +529,47 @@
       <button onclick="v65ChooseSchedule('cancel')" class="w-full py-2 text-sm text-slate-500">返回月曆</button>
     </div>
   </div>
+  <!-- V6.7 全員休假總覽 -->
+  <div id="v67TeamModal" class="hidden fixed inset-0 z-[125] flex items-center justify-center bg-slate-900/70 backdrop-blur-sm px-2 sm:px-4" role="dialog" aria-modal="true" aria-labelledby="v67TeamTitle">
+    <div class="bg-white rounded-3xl w-full max-w-6xl max-h-[94vh] flex flex-col shadow-2xl border border-slate-200">
+      <div class="px-4 sm:px-5 py-3 border-b flex flex-wrap justify-between items-center gap-2">
+        <div class="flex items-center gap-2">
+          <h3 id="v67TeamTitle" class="font-black text-lg"><i class="fa-solid fa-users-viewfinder text-amber-500 mr-1"></i>全員休假總覽</h3>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="v67ChangeTeamMonth(-1)" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-indigo-100" aria-label="上個月"><i class="fa-solid fa-chevron-left text-sm"></i></button>
+          <span id="v67TeamMonthLabel" class="font-black w-20 text-center">----</span>
+          <button onclick="v67ChangeTeamMonth(1)" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-indigo-100" aria-label="下個月"><i class="fa-solid fa-chevron-right text-sm"></i></button>
+          <button onclick="v67CloseTeamLeave()" class="ml-2 bg-slate-100 rounded-full w-9 h-9 text-slate-600" aria-label="關閉"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+      </div>
+      <div class="px-4 sm:px-5 py-3 border-b flex flex-wrap items-center gap-3 text-xs">
+        <div class="flex items-center gap-2 font-bold text-slate-700">
+          同日休假上限
+          <input id="v67LimitInput" type="number" min="0" max="999" step="1" class="w-16 border rounded-lg p-1.5 text-center font-black" disabled>
+          <span class="text-slate-400 font-medium">人（0＝不限）</span>
+          <button id="v67LimitSaveBtn" onclick="v67SaveLimit()" class="hidden px-3 py-1.5 rounded-lg bg-indigo-600 text-white font-bold">儲存上限</button>
+        </div>
+        <label class="inline-flex items-center gap-1.5 font-bold cursor-pointer"><input id="v67OnlyConflict" type="checkbox" onchange="v67RenderTeam()" class="accent-rose-600 w-4 h-4"> 只顯示衝突日</label>
+        <label class="inline-flex items-center gap-1.5 font-bold cursor-pointer"><input id="v67ShowDrafts" type="checkbox" checked onchange="v67RenderTeam()" class="accent-amber-600 w-4 h-4"> 含未提交草稿</label>
+        <button onclick="v67PrintTeam()" class="ml-auto px-3 py-2 rounded-xl bg-slate-800 text-white font-bold"><i class="fa-solid fa-print mr-1"></i>列印休假總表</button>
+      </div>
+      <div class="px-4 sm:px-5 py-3 overflow-y-auto flex-1 space-y-3">
+        <div id="v67TeamSummary" class="text-xs"></div>
+        <div id="v67TeamTable" class="overflow-x-auto custom-scrollbar border border-slate-200 rounded-2xl">讀取中...</div>
+        <div class="flex flex-wrap gap-2 text-[11px] font-bold">
+          <span class="px-2 py-1 rounded bg-emerald-100 text-emerald-800">排 排休</span>
+          <span class="px-2 py-1 rounded bg-amber-50 text-amber-700 border border-dashed border-amber-400">排? 未提交草稿</span>
+          <span class="px-2 py-1 rounded bg-sky-100 text-sky-800">特 特休</span>
+          <span class="px-2 py-1 rounded bg-violet-100 text-violet-800">事/病/婚/喪/產 其他假別</span>
+          <span class="px-2 py-1 rounded bg-rose-600 text-white">紅色日期＝休假人數超過上限</span>
+          <span class="px-2 py-1 rounded bg-slate-100 text-slate-600">½ 未滿 8 小時（不計入人數）</span>
+        </div>
+        <div id="v67DayPanel" class="hidden p-3 rounded-2xl bg-slate-50 border border-slate-200 text-sm"></div>
+      </div>
+    </div>
+  </div>
+
   <div id="forgetClockModal" class="hidden fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/60 backdrop-blur-sm px-4">
     <div class="glass-panel p-6 rounded-3xl w-full max-w-sm shadow-2xl relative">
       <button onclick="closeForgetClockModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 w-8 h-8 bg-slate-100 rounded-full flex items-center justify-center">
@@ -1115,27 +1157,32 @@
       pendingItems.forEach(item => {
         var card = document.createElement("div");
         card.className = "bg-white p-3 rounded-2xl border border-amber-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2";
+        // V6.7：所有員工輸入內容一律跳脫，避免事由欄位被塞入 HTML / 指令碼。
+        var esc = escapeDayText;
         card.innerHTML = `
           <div>
             <div class="flex items-center gap-2">
-              <span class="font-extrabold text-slate-800 text-sm">${item.name}</span>
-              <span class="bg-slate-100 text-slate-600 text-[11px] font-bold px-2 py-0.5 rounded">${item.date}</span>
+              <span class="font-extrabold text-slate-800 text-sm">${esc(item.name)}</span>
+              <span class="bg-slate-100 text-slate-600 text-[11px] font-bold px-2 py-0.5 rounded">${esc(item.date)}</span>
             </div>
             <div class="text-xs text-slate-500 font-medium mt-1">
-              ${item.clockIn ? '☀️ 上班: <b class="text-slate-700">' + item.clockIn + '</b>' : ''}
-              ${item.clockOut ? '🌙 下班: <b class="text-slate-700">' + item.clockOut + '</b>' : ''}
-              <span class="text-amber-600 font-bold ml-1">${item.note}</span>
+              ${item.clockIn ? '☀️ 上班: <b class="text-slate-700">' + esc(item.clockIn) + '</b>' : ''}
+              ${item.clockOut ? '🌙 下班: <b class="text-slate-700">' + esc(item.clockOut) + '</b>' : ''}
+              <span class="text-amber-600 font-bold ml-1">${esc(item.note)}</span>
             </div>
           </div>
           <div class="flex items-center gap-2 shrink-0">
-            <button onclick="auditForgetClock('${item.username}', '${item.date}', 'approved')" class="bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold px-3 py-1.5 rounded-xl transition flex items-center gap-1 shadow-sm">
+            <button data-act="approved" class="bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold px-3 py-1.5 rounded-xl transition flex items-center gap-1 shadow-sm">
               <i class="fa-solid fa-check"></i> 通過
             </button>
-            <button onclick="auditForgetClock('${item.username}', '${item.date}', 'rejected')" class="bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold px-3 py-1.5 rounded-xl transition flex items-center gap-1 shadow-sm">
+            <button data-act="rejected" class="bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold px-3 py-1.5 rounded-xl transition flex items-center gap-1 shadow-sm">
               <i class="fa-solid fa-xmark"></i> 駁回
             </button>
           </div>
         `;
+        card.querySelectorAll('button[data-act]').forEach(function(b){
+          b.addEventListener('click', function(){ auditForgetClock(item.username, item.date, b.getAttribute('data-act')); });
+        });
         listDiv.appendChild(card);
       });
     }
@@ -1515,6 +1562,8 @@
       if (!isOffDayModeActive) {
         isOffDayModeActive = true;
         renderShiftInfoBar(); renderCalendar();
+        // 進入排班時載入全員休假，月曆上會顯示每天已有幾人休假。
+        v67LoadTeam(scheduleYearMonth(), true).then(function(){ if (isOffDayModeActive) renderCalendar(); }).catch(function(e){ console.warn("全員休假載入失敗", e); });
       } else {
         flushScheduleBeforeNavigation(function() {
           isOffDayModeActive = false;
@@ -1538,13 +1587,10 @@
       var acc = targetScheduleAccount();
       var ym = scheduleYearMonth();
       var max = parseInt(acc.monthlyOffDays || 0, 10);
-      if(!isOffDayModeActive){openDayDetail(dateStr);return;}
+      if (!isOffDayModeActive) { openDayDetail(dateStr); return; }
       if (max <= 0) return;
       if (isScheduleLocked(acc.username, ym)) {
         showCustomAlert("排休已鎖定", "此月份已完成提交，無法再變更排休日。", "warning"); return;
-      }
-      if (!isOffDayModeActive) {
-        openDayDetail(dateStr); return;
       }
       if (currentUser.username !== acc.username && currentUser.role.toLowerCase() !== "admin") {
         showCustomAlert("權限不足", "只能編輯自己的排休表", "warning"); return;
@@ -1558,7 +1604,15 @@
       if (idx >= 0) selected.splice(idx, 1);
       else {
         if (selected.length >= max) { showCustomAlert("排休天數已滿", "本月最多排休 " + max + " 天。請先取消另一個日期。", "warning"); return; }
+        // V6.7：排班時即時檢查同日其他同事休假人數，避免提交時才發現衝突。
+        var others = v67OthersOff(acc.username, dateStr);
+        if (others && others.limit && others.formal >= others.limit) {
+          showCustomAlert("當日休假已額滿", dateStr + " 已有 " + others.formal + " 位同事正式休假（上限 " + others.limit + " 人）：" + others.names.join("、") + "。請改選其他日期。", "warning"); return;
+        }
         selected.push(dateStr);
+        if (others && others.limit && others.formal + others.draft >= others.limit) {
+          setTimeout(function(){ showCustomAlert("可能衝突", dateStr + " 另有同事的排休草稿（" + others.names.join("、") + "），先正式提交者優先，建議盡早完成排班。", "warning"); }, 50);
+        }
       }
       selected.sort();
       var key = scheduleKey(acc.username, ym);
@@ -1800,18 +1854,18 @@
           var incomplete = dateStr < todayStr && (!dayRec.clockIn || !dayRec.clockOut);
           badgeHtml = incomplete
             ? '<div class="mt-1 text-[8px] sm:text-[10px] font-black px-1 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300 text-center">⚠ 缺' + (!dayRec.clockIn ? '上班' : '下班') + '卡</div>'
-            : `<div class="mt-1 text-[8px] sm:text-[10px] font-black px-1 py-0.5 rounded text-white ${bgBadge} shadow-sm truncate flex items-center justify-center gap-0.5" title="${statusTxt}"><i class="fa-solid fa-circle-check"></i><span class="truncate">${statusTxt}</span></div>`;
+            : `<div class="mt-1 text-[8px] sm:text-[10px] font-black px-1 py-0.5 rounded text-white ${bgBadge} shadow-sm truncate flex items-center justify-center gap-0.5" title="${escapeDayText(statusTxt)}"><i class="fa-solid fa-circle-check"></i><span class="truncate">${escapeDayText(statusTxt)}</span></div>`;
         } else if (hasLeave) {
           var leaveName = currentStatus || dayRec.status || "請假";
           badgeHtml = `<div class="mt-1 text-[8px] sm:text-[10px] font-black px-1 py-0.5 rounded text-white bg-indigo-500 shadow-sm truncate flex items-center justify-center gap-0.5">
             <i class="fa-solid fa-calendar-minus"></i>
-            <span class="truncate">${leaveName === "排休" ? "✓ 排休" : leaveName}</span>
+            <span class="truncate">${leaveName === "排休" ? "✓ 排休" : escapeDayText(leaveName)}</span>
           </div>`;
         } else if (holiday && maxOffDays === 0) {
           bgClass = "bg-rose-100/70 border-rose-200";
           badgeHtml = `<div class="mt-1 text-[8px] sm:text-[10px] font-black px-1 py-0.5 rounded text-rose-800 bg-rose-200/90 truncate flex items-center justify-center gap-0.5">
             <i class="fa-solid fa-flag"></i>
-            <span class="truncate">${holiday.name}</span>
+            <span class="truncate">${escapeDayText(holiday.name)}</span>
           </div>`;
         } else if (isWorkday && dateStr < todayStr) {
           bgClass = "bg-amber-50 border-amber-200";
@@ -1819,7 +1873,16 @@
         }
 
         var lockedMonth = isScheduleLocked(targetAcc.username, scheduleYearMonth());
-        cell.className = `calendar-day-interactive flex flex-col justify-between p-1 sm:p-2 rounded-2xl border ${bgClass} min-h-[5.5rem] sm:min-h-[7rem] shadow-sm transition hover:shadow-md relative overflow-hidden ${lockedMonth ? "cursor-default" : ""}`;
+        // V6.7：排班模式顯示當天其他同事休假人數（紅色＝已達上限）。
+        if (isOffDayModeActive) {
+          var others = v67OthersOff(targetAcc.username, dateStr);
+          if (others && (others.formal + others.draft) > 0) {
+            var fullNow = others.limit && others.formal >= others.limit;
+            var nearFull = others.limit && others.formal + others.draft >= others.limit;
+            timeDetailHtml += `<div class="mt-0.5 text-[8px] sm:text-[10px] font-black px-1 rounded text-center truncate ${fullNow ? "bg-rose-600 text-white" : nearFull ? "bg-amber-200 text-amber-900" : "bg-slate-100 text-slate-600"}" title="${escapeDayText(others.names.join("、"))}">👥 ${others.formal + others.draft}${others.limit ? "/" + others.limit : ""}</div>`;
+          }
+        }
+        cell.className =`calendar-day-interactive flex flex-col justify-between p-1 sm:p-2 rounded-2xl border ${bgClass} min-h-[5.5rem] sm:min-h-[7rem] shadow-sm transition hover:shadow-md relative overflow-hidden ${lockedMonth ? "cursor-default" : ""}`;
         cell.title = isOffDayModeActive ? (lockedMonth ? "本月排休已鎖定" : (currentStatus === "排休" ? "取消排休" : "設定排休")) : "點選日期：查看明細、請假、備註或管理員操作";
         cell.setAttribute("onclick", `handleCalendarCellClick('${dateStr}')`);
         cell.innerHTML = `
@@ -1939,8 +2002,8 @@
         totalTier2 += computed.otTier2;
       });
 
-      var amount1 = Math.round(totalTier1 * hourlyRate * 1.34);
-      var amount2 = Math.round(totalTier2 * hourlyRate * 1.67);
+      var amount1 = Math.round(totalTier1 * (salary / 30 / 8) * 4 / 3);
+      var amount2 = Math.round(totalTier2 * (salary / 30 / 8) * 5 / 3);
       var totalAmt = amount1 + amount2;
 
       document.getElementById("lblOtTier1Hours").innerText = totalTier1.toFixed(1);
@@ -2002,7 +2065,7 @@
         var markup='<div class="overflow-x-auto"><table class="w-full text-xs text-right"><thead><tr class="bg-slate-100"><th class="p-2 text-left">員工</th><th class="p-2">本薪</th><th class="p-2">獎金＋補貼</th><th class="p-2">員工保費等</th><th class="p-2">實領</th><th class="p-2">公司總成本</th></tr></thead><tbody>';
         reports.forEach(function(r){totalNet+=r.netSalary;totalCost+=r.employerCost;markup+='<tr class="border-b"><td class="p-2 text-left">'+v6Esc(r.name)+'</td><td class="p-2">'+v6Money(r.baseSalary)+'</td><td class="p-2">'+v6Money(r.fixedAllowances+r.variableBonuses)+'</td><td class="p-2">'+v6Money(r.insurance.employee)+'</td><td class="p-2 font-bold">'+v6Money(r.netSalary)+'</td><td class="p-2">'+v6Money(r.employerCost)+'</td></tr>';});
         markup+='</tbody><tfoot><tr class="font-black bg-indigo-50"><td class="p-2">總計</td><td colspan="3"></td><td class="p-2">'+v6Money(totalNet)+'</td><td class="p-2">'+v6Money(totalCost)+'</td></tr></tfoot></table></div>';
-        var pending=reports.filter(function(r){return (r.missingClockDays||[]).length;});if(pending.length){var totalMissing=pending.reduce(function(n,r){return n+r.missingClockDays.length;},0);markup+=v64MissingClockAlert(totalMissing,false);markup+='<p class="mt-2 text-sm font-bold text-rose-900">待核對員工：'+pending.map(function(r){return v6Esc(r.name)+'（'+r.missingClockDays.length+' 天）';}).join('、')+'</p>';}markup+='<p class="text-xs text-amber-700 mt-3">公司成本＝應發薪資＋雇主保費及勞退提繳；不包含未核定額外成本。</p>';
+        var pending=reports.filter(function(r){return (r.missingClockDays||[]).length;});if(pending.length){var totalMissing=pending.reduce(function(n,r){return n+r.missingClockDays.length;},0);markup+=v64MissingClockAlert(totalMissing,false);markup+='<p class="mt-2 text-sm font-bold text-rose-900">待核對員工：'+pending.map(function(r){return v6Esc(r.name)+'（'+r.missingClockDays.length+' 天）';}).join('、')+'</p>';}if((data.failed||[]).length){markup+='<div role="alert" class="mt-3 p-3 rounded-xl border border-amber-400 bg-amber-50 text-amber-900 text-xs"><b>以下員工未納入計算，請先修正帳號資料：</b><ul class="list-disc pl-5 mt-1">'+data.failed.map(function(f){return '<li>'+v6Esc(f.name)+'：'+v6Esc(f.error)+'</li>';}).join('')+'</ul></div>';}markup+='<p class="text-xs text-amber-700 mt-3">公司成本＝應發薪資＋雇主保費及勞退提繳；不包含未核定額外成本。</p>';
         root.innerHTML=markup;return;
       }
       var r=data.report;
@@ -2178,6 +2241,261 @@
       } catch (err) {
         hideLoading(); showCustomAlert("連線失敗", "無法確認本月是否成功提交，請同步雲端資料後再試，避免重複操作。", "error");
       }
+    }
+
+    // ================= V6.7 全員休假總覽 / 衝突提示 / 報表列印 =================
+    var v67TeamCache = {};          // { "2026-12": teamLeave API 回傳 }
+    var v67TeamMonth = new Date();
+    var V67_WEEK = ["日","一","二","三","四","五","六"];
+
+    function v67Ym(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); }
+    function v67LoadTeam(ym, force) {
+      if (!force && v67TeamCache[ym]) return Promise.resolve(v67TeamCache[ym]);
+      return v6Call("action=teamLeave&yearMonth=" + encodeURIComponent(ym)).then(function(d) { v67TeamCache[ym] = d; return d; });
+    }
+    function v67Abbr(type) {
+      var map = { "排休": "排", "特休": "特", "事假": "事", "病假": "病", "喪假": "喪", "婚假": "婚", "產假/陪產假": "產", "曠工": "曠", "無薪假": "無" };
+      return map[type] || String(type || "假").charAt(0);
+    }
+    function v67Color(type, draft) {
+      if (draft) return "bg-amber-50 text-amber-700 border border-dashed border-amber-400";
+      if (type === "排休") return "bg-emerald-100 text-emerald-800";
+      if (type === "特休") return "bg-sky-100 text-sky-800";
+      if (type === "曠工") return "bg-rose-700 text-white";
+      return "bg-violet-100 text-violet-800";
+    }
+    // 某一天除了 username 以外的休假人數（只計全天）。formal=已正式登記；draft=草稿
+    function v67OthersOff(username, dateStr) {
+      var data = v67TeamCache[String(dateStr).slice(0, 7)];
+      if (!data) return null;
+      var r = { formal: 0, draft: 0, names: [], limit: Number(data.limit) || 0 };
+      data.employees.forEach(function(e) {
+        if (String(e.id).toLowerCase() === String(username).toLowerCase()) return;
+        var d = e.days[dateStr];
+        if (!d || !d.full || d.type === "曠工") return;
+        if (d.draft) r.draft++; else r.formal++;
+        r.names.push(e.name + (d.draft ? "(草稿)" : ""));
+      });
+      return r;
+    }
+    function v67DayList(data, dateStr, showDrafts) {
+      var list = [], count = 0;
+      data.employees.forEach(function(e) {
+        var d = e.days[dateStr];
+        if (!d || (d.draft && !showDrafts)) return;
+        list.push({ name: e.name, self: e.self, type: d.type, draft: d.draft, full: d.full, hours: d.hours });
+        if (d.full && d.type !== "曠工") count++;
+      });
+      return { list: list, count: count };
+    }
+    // 衝突規則：有設上限 → 超過上限；未設上限 → 同日 2 人以上休假即標示重疊。
+    function v67Level(count, limit) {
+      if (limit > 0) return count > limit ? "over" : count === limit ? "full" : "";
+      return count >= 2 ? "over" : "";
+    }
+    function v67OpenTeamLeave() {
+      if (!v6SessionToken) { showCustomAlert("請重新登入", "查看全員休假需要登入驗證", "warning"); return; }
+      v67TeamMonth = new Date(currentMonthDate.getFullYear(), currentMonthDate.getMonth(), 1);
+      document.getElementById("v67TeamModal").classList.remove("hidden");
+      document.getElementById("v67DayPanel").classList.add("hidden");
+      v67Refresh(true);
+    }
+    function v67CloseTeamLeave() { document.getElementById("v67TeamModal").classList.add("hidden"); }
+    function v67ChangeTeamMonth(dir) {
+      v67TeamMonth = new Date(v67TeamMonth.getFullYear(), v67TeamMonth.getMonth() + dir, 1);
+      document.getElementById("v67DayPanel").classList.add("hidden");
+      v67Refresh(false);
+    }
+    function v67Refresh(force) {
+      var ym = v67Ym(v67TeamMonth);
+      document.getElementById("v67TeamMonthLabel").textContent = ym;
+      document.getElementById("v67TeamTable").textContent = "正在讀取全員休假資料...";
+      document.getElementById("v67TeamSummary").innerHTML = "";
+      v67LoadTeam(ym, force).then(function() { v67RenderTeam(); })
+        .catch(function(e) { document.getElementById("v67TeamTable").textContent = "無法讀取：" + e.message; });
+    }
+    async function v67SaveLimit() {
+      if (!v6IsAdmin()) return;
+      var n = Number(document.getElementById("v67LimitInput").value);
+      if (!Number.isInteger(n) || n < 0) { showCustomAlert("輸入有誤", "請輸入 0 以上的整數", "warning"); return; }
+      showLoading("儲存同日休假上限...");
+      try {
+        var r = await v6Call("action=setTeamLeaveLimit&limit=" + n);
+        Object.keys(v67TeamCache).forEach(function(k) { v67TeamCache[k].limit = r.limit; });
+        v67RenderTeam(); if (isOffDayModeActive) renderCalendar();
+        showCustomAlert("已儲存", r.message, "success");
+      } catch (e) { showCustomAlert("儲存失敗", e.message, "error"); }
+      finally { hideLoading(); }
+    }
+    function v67MonthDays(ym) {
+      var p = ym.split("-").map(Number), n = new Date(p[0], p[1], 0).getDate(), out = [];
+      for (var d = 1; d <= n; d++) {
+        var ds = ym + "-" + String(d).padStart(2, "0");
+        out.push({ date: ds, day: d, dow: new Date(p[0], p[1] - 1, d).getDay() });
+      }
+      return out;
+    }
+    function v67RenderTeam() {
+      var ym = v67Ym(v67TeamMonth), data = v67TeamCache[ym];
+      if (!data) return;
+      var esc = escapeDayText, showDrafts = document.getElementById("v67ShowDrafts").checked;
+      var onlyConflict = document.getElementById("v67OnlyConflict").checked;
+      var limit = Number(data.limit) || 0;
+      var limitInput = document.getElementById("v67LimitInput");
+      limitInput.value = limit; limitInput.disabled = !data.isAdmin;
+      document.getElementById("v67LimitSaveBtn").classList.toggle("hidden", !data.isAdmin);
+      var hol = {}; (data.holidays || []).forEach(function(h) { hol[h.date] = h.name; });
+      var days = v67MonthDays(ym).map(function(x) {
+        var s = v67DayList(data, x.date, showDrafts);
+        x.count = s.count; x.level = v67Level(s.count, limit); x.holiday = hol[x.date] || "";
+        return x;
+      });
+      var conflicts = days.filter(function(x) { return x.level === "over"; });
+      var fulls = days.filter(function(x) { return x.level === "full"; });
+      var cols = onlyConflict ? conflicts : days;
+
+      // 摘要
+      var sum = '<div class="flex flex-wrap items-center gap-2">';
+      sum += '<span class="font-black text-slate-700">' + (limit ? "上限 " + limit + " 人／日" : "未設上限（同日 2 人以上視為重疊）") + '</span>';
+      sum += conflicts.length ? '<span class="font-black text-rose-700">⚠ 衝突 ' + conflicts.length + ' 天：</span>' : '<span class="font-bold text-emerald-700">✓ 本月沒有休假衝突</span>';
+      conflicts.forEach(function(x) { sum += '<button data-day="' + x.date + '" class="px-2 py-1 rounded-lg bg-rose-600 text-white font-bold">' + x.day + '日(' + V67_WEEK[x.dow] + ') ' + x.count + '人</button>'; });
+      if (fulls.length) sum += '<span class="font-bold text-amber-700 ml-2">已滿：' + fulls.map(function(x) { return x.day + "日"; }).join("、") + '</span>';
+      var pendingLock = data.employees.filter(function(e) { return e.monthlyOffDays > 0 && !e.locked; });
+      if (pendingLock.length) sum += '<span class="w-full text-slate-500 font-semibold">尚未完成排班：' + pendingLock.map(function(e) { return esc(e.name); }).join("、") + '</span>';
+      sum += '</div>';
+      document.getElementById("v67TeamSummary").innerHTML = sum;
+
+      if (!cols.length) { document.getElementById("v67TeamTable").innerHTML = '<div class="p-6 text-center text-slate-500 font-bold">沒有符合條件的日期</div>'; v67BindDayButtons(); return; }
+
+      var h = '<table class="text-[11px] border-collapse min-w-full"><thead><tr class="bg-slate-50">';
+      h += '<th class="sticky left-0 z-10 bg-slate-50 p-2 text-left min-w-[96px] border-b border-r">員工</th>';
+      cols.forEach(function(x) {
+        var weekend = x.dow === 0 || x.dow === 6;
+        var cls = x.level === "over" ? "bg-rose-600 text-white" : x.level === "full" ? "bg-amber-200 text-amber-900" : x.holiday ? "bg-rose-50 text-rose-700" : weekend ? "bg-slate-100 text-slate-500" : "text-slate-600";
+        h += '<th data-day="' + x.date + '" title="' + esc(x.holiday || "點選查看當日休假名單") + '" class="cursor-pointer p-1 min-w-[30px] border-b text-center ' + cls + '"><div class="font-black">' + x.day + '</div><div class="font-medium">' + V67_WEEK[x.dow] + '</div></th>';
+      });
+      h += '<th class="p-2 border-b border-l min-w-[64px]">排休</th></tr></thead><tbody>';
+      data.employees.forEach(function(e) {
+        var off = 0; Object.keys(e.days).forEach(function(k) { var d = e.days[k]; if (d.type === "排休" && (showDrafts || !d.draft)) off++; });
+        h += '<tr class="' + (e.self ? "bg-indigo-50/60" : "") + '"><td class="sticky left-0 z-10 p-2 font-bold border-b border-r whitespace-nowrap ' + (e.self ? "bg-indigo-50" : "bg-white") + '">' + esc(e.name) + (e.self ? ' <span class="text-indigo-600">(我)</span>' : '') + (e.monthlyOffDays > 0 ? (e.locked ? ' <i class="fa-solid fa-lock text-slate-400" title="已鎖定"></i>' : ' <i class="fa-regular fa-pen-to-square text-amber-500" title="尚未提交"></i>') : '') + '</td>';
+        cols.forEach(function(x) {
+          var d = e.days[x.date], txt = "", cls = "";
+          if (d && (showDrafts || !d.draft)) {
+            txt = v67Abbr(d.type) + (d.draft ? "?" : "") + (d.full ? "" : "½");
+            cls = v67Color(d.type, d.draft) + (d.full ? "" : " opacity-70");
+          }
+          var colCls = x.level === "over" ? "bg-rose-50" : (x.dow === 0 || x.dow === 6) ? "bg-slate-50" : "";
+          h += '<td class="border-b text-center p-0.5 ' + colCls + '">' + (txt ? '<span title="' + esc(d.type + (d.draft ? "（草稿）" : "") + " " + d.hours + "h") + '" class="inline-block min-w-[22px] px-0.5 py-0.5 rounded font-black ' + cls + '">' + esc(txt) + '</span>' : '') + '</td>';
+        });
+        h += '<td class="border-b border-l text-center font-bold">' + (e.monthlyOffDays > 0 ? off + "/" + e.monthlyOffDays : "週休") + '</td></tr>';
+      });
+      h += '</tbody><tfoot><tr class="bg-slate-50 font-black"><td class="sticky left-0 z-10 bg-slate-50 p-2 border-r">休假人數</td>';
+      cols.forEach(function(x) {
+        var cls = x.level === "over" ? "text-white bg-rose-600" : x.level === "full" ? "text-amber-900 bg-amber-200" : "text-slate-700";
+        h += '<td class="text-center p-1 ' + cls + '">' + (x.count || "") + '</td>';
+      });
+      h += '<td></td></tr></tfoot></table>';
+      document.getElementById("v67TeamTable").innerHTML = h;
+      v67BindDayButtons();
+    }
+    function v67BindDayButtons() {
+      document.querySelectorAll("#v67TeamModal [data-day]").forEach(function(el) {
+        el.onclick = function() { v67ShowDay(el.getAttribute("data-day")); };
+      });
+    }
+    function v67ShowDay(dateStr) {
+      var data = v67TeamCache[dateStr.slice(0, 7)]; if (!data) return;
+      var s = v67DayList(data, dateStr, document.getElementById("v67ShowDrafts").checked);
+      var p = dateStr.split("-").map(Number), dow = new Date(p[0], p[1] - 1, p[2]).getDay();
+      var lv = v67Level(s.count, Number(data.limit) || 0);
+      var html = '<div class="font-black mb-2">' + dateStr + '（' + V67_WEEK[dow] + '）休假 ' + s.count + ' 人' + (data.limit ? ' / 上限 ' + data.limit : '') + (lv === "over" ? ' <span class="text-rose-600">⚠ 衝突</span>' : lv === "full" ? ' <span class="text-amber-600">已滿</span>' : '') + '</div>';
+      html += s.list.length ? '<div class="flex flex-wrap gap-2">' + s.list.map(function(x) {
+        return '<span class="px-2 py-1 rounded-lg font-bold ' + v67Color(x.type, x.draft) + '">' + escapeDayText(x.name) + '・' + escapeDayText(x.type) + (x.draft ? '（草稿）' : '') + (x.full ? '' : ' ' + x.hours + 'h') + '</span>';
+      }).join("") + '</div>' : '<div class="text-slate-500">這天沒有人休假</div>';
+      var panel = document.getElementById("v67DayPanel");
+      panel.innerHTML = html; panel.classList.remove("hidden");
+      panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function v67OpenPrint(title, css, body) {
+      var w = window.open("", "_blank");
+      if (!w) { showCustomAlert("無法列印", "請允許瀏覽器開啟新視窗（彈出式視窗）", "warning"); return; }
+      w.document.write('<!doctype html><html lang="zh-TW"><head><meta charset="utf-8"><title>' + escapeDayText(title) + '</title><style>' + css + '</style></head><body>' + body + '</body></html>');
+      w.document.close(); w.focus(); setTimeout(function() { w.print(); }, 350);
+    }
+    var V67_PRINT_BASE = "*{box-sizing:border-box}body{font-family:system-ui,'Noto Sans TC','Microsoft JhengHei',sans-serif;color:#172033;margin:0;font-size:11px}h1{font-size:20px;margin:0 0 4px}.sub{color:#61708b;font-size:11px;margin-bottom:12px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #cfd6e2;padding:4px 3px;text-align:center}th{background:#eef2f8}.l{text-align:left}.foot{margin-top:14px;font-size:10px;color:#667085}.sign{display:flex;gap:40px;margin-top:28px;font-size:12px}.sign div{flex:1;border-top:1px solid #333;padding-top:6px}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}";
+
+    function v67PrintTeam() {
+      var ym = v67Ym(v67TeamMonth), data = v67TeamCache[ym];
+      if (!data) { showCustomAlert("尚無資料", "請等待資料載入完成", "warning"); return; }
+      var esc = escapeDayText, showDrafts = document.getElementById("v67ShowDrafts").checked, limit = Number(data.limit) || 0;
+      var hol = {}; (data.holidays || []).forEach(function(h) { hol[h.date] = h.name; });
+      var days = v67MonthDays(ym).map(function(x) { var s = v67DayList(data, x.date, showDrafts); x.count = s.count; x.level = v67Level(s.count, limit); x.holiday = hol[x.date]; return x; });
+      var b = '<h1>' + ym + ' 全員休假總表</h1><div class="sub">列印時間：' + new Date().toLocaleString("zh-TW") + '｜' + (limit ? "同日休假上限 " + limit + " 人" : "未設同日上限（2 人以上標示重疊）") + (showDrafts ? "｜含未提交草稿（標示 ?）" : "｜僅正式登記") + '</div>';
+      b += '<table><thead><tr><th class="l" style="min-width:70px">員工</th>';
+      days.forEach(function(x) { b += '<th class="' + (x.level === "over" ? "over" : x.level === "full" ? "full" : (x.dow === 0 || x.dow === 6 || x.holiday) ? "we" : "") + '">' + x.day + '<br>' + V67_WEEK[x.dow] + '</th>'; });
+      b += '<th>排休</th></tr></thead><tbody>';
+      data.employees.forEach(function(e) {
+        var off = 0;
+        b += '<tr><td class="l"><b>' + esc(e.name) + '</b></td>';
+        days.forEach(function(x) {
+          var d = e.days[x.date], t = "", c = (x.dow === 0 || x.dow === 6 || x.holiday) ? "we" : "";
+          if (d && (showDrafts || !d.draft)) { t = v67Abbr(d.type) + (d.draft ? "?" : "") + (d.full ? "" : "½"); c = d.draft ? "dr" : d.type === "排休" ? "pai" : d.type === "特休" ? "te" : d.type === "曠工" ? "ab" : "ot"; if (d.type === "排休") off++; }
+          b += '<td class="' + c + '">' + esc(t) + '</td>';
+        });
+        b += '<td>' + (e.monthlyOffDays > 0 ? off + "/" + e.monthlyOffDays + (e.locked ? "" : "*") : "週休") + '</td></tr>';
+      });
+      b += '<tr><td class="l"><b>休假人數</b></td>';
+      days.forEach(function(x) { b += '<td class="' + (x.level === "over" ? "over" : x.level === "full" ? "full" : "") + '"><b>' + (x.count || "") + '</b></td>'; });
+      b += '<td></td></tr></tbody></table>';
+      var conflicts = days.filter(function(x) { return x.level === "over"; });
+      b += '<div class="foot"><b>衝突日：</b>' + (conflicts.length ? conflicts.map(function(x) { return x.day + "日(" + x.count + "人：" + v67DayList(data, x.date, showDrafts).list.map(function(p) { return esc(p.name); }).join("、") + ")"; }).join("；") : "無") +
+        '<br>圖例：排＝排休、特＝特休、事／病／婚／喪／產＝各假別、曠＝曠工、?＝未提交草稿、½＝未滿 8 小時（不計人數）、*＝本月排班尚未提交鎖定。</div>';
+      var css = "@page{size:A4 landscape;margin:8mm}" + V67_PRINT_BASE + "th,td{padding:3px 1px;font-size:9.5px}.we{background:#f1f3f7}.over{background:#dc2626;color:#fff}.full{background:#fde68a}.pai{background:#d1fae5;font-weight:800}.te{background:#e0f2fe;font-weight:800}.ot{background:#ede9fe;font-weight:800}.ab{background:#be123c;color:#fff}.dr{background:#fffbeb;color:#b45309;font-weight:800}";
+      v67OpenPrint(ym + " 全員休假總表", css, b);
+    }
+
+    // 個人月考勤報表：員工只能列印自己；管理員列印目前月曆所選員工。
+    async function v67PrintMonthlyReport() {
+      if (!currentUser) return;
+      try { await v63EnsureFullData(); } catch (e) { showCustomAlert("資料未載入", e.message, "error"); return; }
+      var username = v6IsAdmin() ? (viewTargetUsername || currentUser.username) : currentUser.username;
+      var acc = allAccounts.find(function(a) { return a.username === username; }) || currentUser;
+      var ym = scheduleYearMonth(), esc = escapeDayText;
+      var today = normalizeDate(new Date());
+      var maxOff = parseInt(acc.monthlyOffDays || 0, 10);
+      var recs = {}; allAttendance.forEach(function(r) { if (r.username === username && String(r.date).slice(0, 7) === ym) recs[normalizeDate(r.date)] = r; });
+      var hol = {}; allHolidays.forEach(function(h) { hol[normalizeDate(h.date)] = h.name; });
+      var s = { work: 0, late: 0, lateMin: 0, ot: 0, off: 0, missing: 0, absent: 0, leave: {} };
+      var rows = "";
+      v67MonthDays(ym).forEach(function(x) {
+        var r = recs[x.date], status = r ? String(r.status || "") : "", work = "", ot = "";
+        var isWeekendOff = maxOff === 0 && (x.dow === 0 || x.dow === 6 || hol[x.date]);
+        if (r && r.clockIn && r.clockOut) {
+          var c = calculateWorkAndOvertime(r.clockIn, r.clockOut, acc.standardStart, acc.standardEnd);
+          work = c.workHours; var otH = Math.round((c.otTier1 + c.otTier2) * 10) / 10; ot = otH || "";
+          s.work++; s.ot += otH;
+          if (!/補打卡|補刷/.test(status)) status = c.isOffset ? "正常(遲到補足)" : c.lateMins > 0 ? "遲到/早退 " + c.lateMins + " 分" : "正常";
+          if (!c.isOffset && c.lateMins > 0) { s.late++; s.lateMin += c.lateMins; }
+        } else if (status === "排休") { s.off++; }
+        else if (status.indexOf("曠工") >= 0) { s.absent++; }
+        else if (/假|特休/.test(status)) { var h = Number(r.leaveHours) || 8; s.leave[status] = (s.leave[status] || 0) + h; }
+        else if (r && (r.clockIn || r.clockOut)) { if (x.date < today) { status = "缺" + (r.clockIn ? "下班" : "上班") + "卡"; s.missing++; } }
+        else if (isWeekendOff) { status = hol[x.date] ? hol[x.date] : "休"; }
+        else if (x.date < today && !status) { status = "缺打卡"; s.missing++; }
+        var rowCls = (x.dow === 0 || x.dow === 6 || hol[x.date]) ? ' class="we"' : '';
+        var stCls = /缺|曠工|遲到/.test(status) ? "warn" : status === "排休" ? "pai" : /假|特休/.test(status) ? "lv" : "";
+        rows += '<tr' + rowCls + '><td>' + x.date.slice(5) + '</td><td>' + V67_WEEK[x.dow] + '</td><td>' + esc(r && r.clockIn || "") + '</td><td>' + esc(r && r.clockOut || "") + '</td><td class="' + stCls + '">' + esc(status) + '</td><td>' + work + '</td><td>' + ot + '</td><td>' + (r && Number(r.leaveHours) ? r.leaveHours : "") + '</td><td class="l note">' + esc(r && r.notes || "") + '</td></tr>';
+      });
+      var bal = allLeaveBalances.find(function(x) { return x.username === username; });
+      var leaveTxt = Object.keys(s.leave).map(function(k) { return k + " " + (s.leave[k] / 8).toFixed(1) + " 天"; }).join("、") || "無";
+      var b = '<h1>' + ym + ' 個人考勤月報表</h1><div class="sub">' + esc(acc.name) + '（' + esc(acc.username) + '）｜表定 ' + esc(acc.standardStart || "09:00") + '–' + esc(acc.standardEnd || "18:00") + '｜' + (maxOff > 0 ? "輪休制（每月 " + maxOff + " 天）" : "週休二日") + '｜列印：' + new Date().toLocaleString("zh-TW") + '</div>';
+      b += '<div class="cards"><div><small>出勤天數</small><b>' + s.work + '</b></div><div><small>遲到/早退</small><b>' + s.late + ' 次 / ' + s.lateMin + ' 分</b></div><div><small>加班時數</small><b>' + s.ot.toFixed(1) + ' h</b></div><div><small>排休</small><b>' + s.off + (maxOff ? ' / ' + maxOff : '') + ' 天</b></div><div><small>缺卡待核對</small><b class="' + (s.missing ? "warn" : "") + '">' + s.missing + ' 天</b></div><div><small>曠工</small><b class="' + (s.absent ? "warn" : "") + '">' + s.absent + ' 天</b></div></div>';
+      b += '<div class="sub">請假：' + esc(leaveTxt) + (bal && !bal.error ? '｜特休剩餘 ' + Number(bal.remainingHours || 0).toFixed(1) + ' 小時' : '') + '</div>';
+      b += '<table><thead><tr><th>日期</th><th>星期</th><th>上班</th><th>下班</th><th>狀態</th><th>工時</th><th>加班</th><th>請假h</th><th class="l">備註</th></tr></thead><tbody>' + rows + '</tbody></table>';
+      b += '<div class="sign"><div>員工簽名：</div><div>主管簽核：</div></div><div class="foot">本表依系統打卡與請假資料產生；缺卡不等於曠工，需經主管核定。加班時數未含主管核准程序，正式金額以薪資報表為準。</div>';
+      var css = "@page{size:A4;margin:10mm}" + V67_PRINT_BASE + ".cards{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:8px}.cards div{border:1px solid #dce2eb;border-radius:8px;padding:6px}.cards small{display:block;color:#61708b;font-size:9px}.cards b{font-size:13px}.we td{background:#f6f7fa}.warn{color:#b91c1c;font-weight:800}.pai{color:#047857;font-weight:800}.lv{color:#4338ca;font-weight:800}.note{font-size:9.5px;max-width:200px;word-break:break-all}";
+      v67OpenPrint(ym + " " + acc.name + " 考勤月報表", css, b);
     }
 
     function openForgetClockModal(preselectedDate) {
@@ -2366,6 +2684,8 @@
 
     function normalizeDate(dateInput) {
       if (!dateInput) return "";
+      // V6.7：YYYY-MM-DD 字串直接回傳；new Date("2026-12-01") 會以 UTC 解析，在非 UTC+8 的裝置可能差一天。
+      if (typeof dateInput === "string" && /^\d{4}-\d{2}-\d{2}/.test(dateInput)) return dateInput.slice(0, 10);
       var d = new Date(dateInput);
       if (isNaN(d.getTime())) {
         return String(dateInput).substring(0, 10);
