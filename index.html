@@ -119,7 +119,7 @@
         </div>
         <div>
           <h1 class="text-base sm:text-xl font-extrabold text-slate-800 tracking-tight flex items-center gap-2">
-            <span id="txtWelcomeName">歡迎回來</span><span class="text-[9px] text-indigo-500 font-bold ml-1">V6.7</span>
+            <span id="txtWelcomeName">歡迎回來</span><span class="text-[9px] text-indigo-500 font-bold ml-1">V6.8</span>
             <span id="roleBadge" class="hidden bg-amber-100 text-amber-700 text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-wider border border-amber-200">Admin</span>
           </h1>
           <p class="text-[11px] sm:text-xs text-slate-500 font-medium mt-0.5">今天也要活力滿滿喔！🚀</p>
@@ -255,7 +255,7 @@
           <div class="flex items-center justify-between mb-2 text-indigo-500">
             <div class="flex items-center gap-2">
               <i class="fa-solid fa-business-time"></i>
-              <h3 class="text-xs sm:text-sm font-bold">本月加班時數</h3>
+              <h3 class="text-xs sm:text-sm font-bold">加班／假日出勤</h3>
             </div>
             <i class="fa-solid fa-calculator text-xs opacity-0 group-hover:opacity-100 transition"></i>
           </div>
@@ -395,7 +395,7 @@
       <h3 class="text-lg font-black text-slate-800 mb-1 flex items-center gap-2">
         <i class="fa-solid fa-calculator text-indigo-600"></i> 本月加班費試算 (勞基法)
       </h3>
-      <p class="text-xs text-slate-500 mb-4 font-medium">依據勞基法延長工時倍率（前2小時 4/3 倍、第3~4小時 5/3 倍，與薪資報表一致）</p>
+      <p class="text-xs text-slate-500 mb-4 font-medium">依勞基法計算，與薪資報表同一套規則；待審核補卡不計入</p>
       
       <div class="space-y-4">
         <div>
@@ -406,12 +406,20 @@
 
         <div class="bg-indigo-50/70 p-3.5 rounded-2xl border border-indigo-100 space-y-2 text-xs">
           <div class="flex justify-between items-center text-slate-700 font-medium">
-            <span>前 2 小時加班 (4/3倍)：</span>
-            <span class="font-bold font-mono"><span id="lblOtTier1Hours">0</span> 小時 × 4/3 = <span id="lblOtTier1Amount" class="text-indigo-600 font-extrabold">0</span> 元</span>
+            <span>平日加班 前 2 小時 (4/3)：</span>
+            <span class="font-bold font-mono"><span id="lblOtTier1Hours">0</span> h → <span id="lblOtTier1Amount" class="text-indigo-600 font-extrabold">0</span> 元</span>
           </div>
           <div class="flex justify-between items-center text-slate-700 font-medium">
-            <span>第 3~4 小時加班 (5/3倍)：</span>
-            <span class="font-bold font-mono"><span id="lblOtTier2Hours">0</span> 小時 × 5/3 = <span id="lblOtTier2Amount" class="text-indigo-600 font-extrabold">0</span> 元</span>
+            <span>平日加班 第 3 小時起 (5/3)：</span>
+            <span class="font-bold font-mono"><span id="lblOtTier2Hours">0</span> h → <span id="lblOtTier2Amount" class="text-indigo-600 font-extrabold">0</span> 元</span>
+          </div>
+          <div class="flex justify-between items-center text-slate-700 font-medium">
+            <span>休息日出勤 (4/3、5/3、8/3)：</span>
+            <span class="font-bold font-mono"><span id="lblRestHours">0</span> h → <span id="lblRestAmount" class="text-indigo-600 font-extrabold">0</span> 元</span>
+          </div>
+          <div class="flex justify-between items-center text-slate-700 font-medium">
+            <span>國定假日／例假日出勤 (加發日薪)：</span>
+            <span class="font-bold font-mono"><span id="lblHolDays">0</span> 天 → <span id="lblHolAmount" class="text-indigo-600 font-extrabold">0</span> 元</span>
           </div>
           <div class="pt-2 border-t border-indigo-200/60 flex justify-between items-center text-sm font-black text-slate-800">
             <span>本月加班費合計：</span>
@@ -644,7 +652,8 @@
             <option value="病假">病假</option>
             <option value="喪假">喪假</option>
             <option value="婚假">婚假</option>
-            <option value="產假/陪產假">產假 / 陪產假</option>
+            <option value="產假">產假（受僱滿 6 個月全薪，未滿半薪）</option>
+            <option value="陪產假">陪產檢及陪產假</option>
           </select>
         </div>
         <div>
@@ -1266,6 +1275,8 @@
             allLeaveBalances = data.leaveBalances || [];
             forgetClockRequests = data.forgetClockRequests || [];
             allLeaveDrafts = data.leaveDrafts || [];
+            if (data.settings) v68Settings = data.settings;
+            v68ShowVersionBanner(data.apiVersion);
 
             localStorage.setItem(CACHE_KEY_ACCOUNTS, JSON.stringify(allAccounts));
             localStorage.setItem(CACHE_KEY_ATTENDANCE, JSON.stringify(allAttendance));
@@ -1320,13 +1331,14 @@
       return false;
     }
 
-    function v63ActivateQuick(user, token, today) {
+    function v63ActivateQuick(user, token, today, apiVersion) {
       if (!user || !user.username || !user.gpsLocations) {
         // 未設定座標時仍可進入頁面，但以原有預設點規則運作。
         if (!user || !user.username) throw Error("無法取得登入帳號");
       }
       v6SessionToken=token;
       currentUser=user;
+      v68ShowVersionBanner(apiVersion);
       viewTargetUsername=user.username;
       v63SessionReady=true;
       v63FullDataLoaded=false;
@@ -1346,7 +1358,7 @@
         var r=await fetch(gasUrl+'?action=quickProfile&token='+encodeURIComponent(savedToken),{cache:'no-store'});
         var d=await r.json();
         if(d.result!=='success')throw Error(d.message||'登入已過期');
-        v63ActivateQuick(d.user,savedToken,d.today);
+        v63ActivateQuick(d.user,savedToken,d.today,d.apiVersion);
       } catch(e) {
         localStorage.removeItem(V63_REMEMBER_KEY);
         v6SessionToken='';currentUser=null;
@@ -1364,7 +1376,7 @@
         if(remember)localStorage.setItem(V63_REMEMBER_KEY,d.token);
         else localStorage.removeItem(V63_REMEMBER_KEY);
         document.getElementById('loginPassword').value='';
-        v63ActivateQuick(d.user,d.token,d.today);
+        v63ActivateQuick(d.user,d.token,d.today,d.apiVersion);
       } catch(e) {showCustomAlert('登入失敗',e.message||String(e),'error');}
       finally {hideLoading();}
     }
@@ -1689,79 +1701,115 @@
       navigator.sendBeacon(gasUrl, form);
     }
 
-    // 🆕 前端 V6 核心演算：計算工時、15分鐘寬限期、彈性工時、遲到補足與分級加班費
-    function calculateWorkAndOvertime(clockInStr, clockOutStr, stdStartStr, stdEndStr) {
-      if (!clockInStr || !clockOutStr) {
-        return { workHours: 0, otTier1: 0, otTier2: 0, lateMins: 0, isOffset: false };
-      }
-
-      var stdStartMins = timeToMinutes(stdStartStr || "09:00");
-      var stdEndMins = timeToMinutes(stdEndStr || "18:00");
-      var actInMins = timeToMinutes(clockInStr);
-      var actOutMins = timeToMinutes(clockOutStr);
-
-      var totalWorkedMins = actOutMins - actInMins;
-      if (totalWorkedMins < 0) totalWorkedMins = 0;
-
-      var standardMinsRequired = stdEndMins - stdStartMins; // 正常應工作時間 (8小時 = 480分鐘)
-
-      var lateMins = 0;
-      var isOffset = false;
-      var diffStart = actInMins - stdStartMins;
-
-      // 1. 上班判定：15 分鐘寬限期與彈性工時
-      if (diffStart > 0) {
-        if (diffStart <= 15) {
-          // 15 分鐘以內寬限：不算遲到
-          lateMins = 0;
-        } else {
-          // 超過 15 分鐘遲到：檢查當天工時是否補足 8 小時
-          if (totalWorkedMins >= standardMinsRequired) {
-            lateMins = 0;
-            isOffset = true; // 遲到補足
-          } else {
-            lateMins = diffStart; // 未補足，依實際遲到分鐘計
-          }
-        }
-      }
-
-      // 2. 早退判定 (15 分鐘寬限)
-      var targetEndMins = stdEndMins;
-      if (diffStart < -15) {
-        targetEndMins = stdEndMins + diffStart;
-      }
-
-      var earlyMins = 0;
-      var diffEnd = targetEndMins - actOutMins;
-      if (diffEnd > 15) {
-        earlyMins = diffEnd;
-      }
-
-      var unoffsetMins = lateMins + earlyMins;
-
-      var eligibleStartMins=diffStart<0 && diffStart>=-15 ? stdStartMins : actInMins;
-      var otMins = Math.max(0,(actOutMins-eligibleStartMins)-standardMinsRequired);
-      var otTier1 = 0;
-      var otTier2 = 0;
-
-      if (otMins > 30) {
-        var otHours = otMins / 60;
-        if (otHours <= 2) {
-          otTier1 = otHours;
-        } else {
-          otTier1 = 2;
-          otTier2 = Math.min(otHours - 2, 2);
-        }
-      }
-
-      return {
-        workHours: Math.round((totalWorkedMins / 60) * 10) / 10,
-        otTier1: Math.round(otTier1 * 10) / 10,
-        otTier2: Math.round(otTier2 * 10) / 10,
-        lateMins: unoffsetMins,
-        isOffset: isOffset
-      };
+    // ===== V6.8 考勤核心演算（後端 Code.gs 與前端 index.html 使用同一份，修改時兩邊必須同步）=====
+    // 日別 dayType：workday 平日 / restday 休息日 / holiday 國定假日 / regular 例假日
+    function attTimeToMin(t) { var p = String(t || "").split(":"); return p.length < 2 ? 0 : parseInt(p[0], 10) * 60 + parseInt(p[1], 10); }
+    function attRound1(x) { return Math.round(x * 10) / 10; }
+    function attDayType(dow, isHoliday, rotation, scheduledOff) {
+      if (isHoliday) return "holiday";
+      if (rotation) return scheduledOff ? "restday" : "workday";   // 輪休制：排休日出勤視為休息日
+      if (dow === 6) return "restday";                              // 固定週休：週六休息日
+      if (dow === 0) return "regular";                              // 固定週休：週日例假
+      return "workday";
     }
+    /**
+     * cin/cout：上下班 HH:mm；stdStart/stdEnd：表定；leaveMins：同日已請部分特休的分鐘數
+     * 規則：
+     *  - 遲到：晚於表定 15 分鐘以上才算，分鐘數自表定時間起算；當日在公司時間 ≥ 表定長度 → 遲到補足不扣
+     *  - 早到超過 15 分鐘 → 應下班時間同步提前；早退：早於應下班 15 分鐘以上，分鐘數自應下班時間起算
+     *  - 平日加班：超過 30 分鐘才計、整段計入；前 2 小時 4/3，之後 5/3（不再截斷 4 小時）
+     *  - 休息日：依實際工時，前 2 小時 4/3、第 3–8 小時 5/3、第 9–12 小時 8/3
+     *  - 國定假日／例假日：8 小時內加發一日工資，超過 8 小時前 2 小時 4/3、之後 5/3
+     *  - 表定時段超過 8 小時的部分視為休息時間（09:00–18:00 → 60 分），假日出勤滿 4 小時才扣除
+     */
+    function attDayCalc(cin, cout, stdStart, stdEnd, dayType, leaveMins) {
+      dayType = dayType || "workday"; leaveMins = Number(leaveMins) || 0;
+      var r = { dayType: dayType, status: "", workHours: 0, netWorkHours: 0, lateMins: 0, earlyMins: 0, isOffset: false,
+        ot1: 0, ot2: 0, rest1: 0, rest2: 0, rest3: 0, holWorked: false, holHours: 0, holOt1: 0, holOt2: 0,
+        extendedHours: 0, over12: false };
+      if (!cin || !cout) { r.status = !cin && !cout ? "" : (!cin ? "缺上班卡" : "缺下班卡"); return r; }
+      var s = attTimeToMin(stdStart || "09:00"), e = attTimeToMin(stdEnd || "18:00"), std = e - s;
+      if (std <= 0) std = 480;
+      var inM = attTimeToMin(cin), outM = attTimeToMin(cout);
+      var presence = Math.max(0, outM - inM);
+      var breakMins = Math.max(0, std - 480);
+      var net = Math.max(0, presence - (presence > 240 ? breakMins : 0));
+      r.workHours = attRound1(presence / 60);
+      r.netWorkHours = attRound1(net / 60);
+      r.over12 = net + leaveMins > 720;
+
+      if (dayType !== "workday") {
+        var h = net / 60;
+        if (dayType === "restday") {
+          r.rest1 = Math.min(h, 2); r.rest2 = Math.min(Math.max(h - 2, 0), 6); r.rest3 = Math.max(h - 8, 0);
+          r.extendedHours = h;
+          r.status = "休息日出勤 " + attRound1(h) + "h";
+        } else {
+          var ex = Math.max(h - 8, 0);
+          r.holWorked = h > 0; r.holHours = Math.min(h, 8); r.holOt1 = Math.min(ex, 2); r.holOt2 = Math.max(ex - 2, 0);
+          r.extendedHours = ex;
+          r.status = (dayType === "holiday" ? "國定假日出勤 " : "例假日出勤 ") + attRound1(h) + "h";
+        }
+        ["rest1", "rest2", "rest3", "holHours", "holOt1", "holOt2", "extendedHours"].forEach(function(k) { r[k] = attRound1(r[k]); });
+        return r;
+      }
+
+      var target = e;
+      if (inM < s - 15) target = e - (s - inM);
+      if (leaveMins <= 0) {
+        if (inM > s + 15) {
+          r.lateMins = inM - s;
+          if (presence >= std) { r.lateMins = 0; r.isOffset = true; }
+        }
+        if (!r.isOffset && outM < target - 15) r.earlyMins = target - outM;
+      }
+      var eligible = (inM < s && s - inM <= 15) ? s : inM;
+      var otM = Math.max(0, (outM - eligible) + leaveMins - std);
+      if (otM > 30) { var oh = otM / 60; r.ot1 = Math.min(oh, 2); r.ot2 = Math.max(oh - 2, 0); }
+      r.ot1 = attRound1(r.ot1); r.ot2 = attRound1(r.ot2);
+      r.extendedHours = attRound1(r.ot1 + r.ot2);
+
+      if (leaveMins > 0) r.status = "特休 " + attRound1(leaveMins / 60) + "h＋出勤";
+      else if (r.isOffset) r.status = "正常(遲到補足)";
+      else if (r.lateMins && r.earlyMins) r.status = "遲到 " + r.lateMins + " 分/早退 " + r.earlyMins + " 分";
+      else if (r.lateMins) r.status = "遲到 " + r.lateMins + " 分鐘";
+      else if (r.earlyMins) r.status = "早退 " + r.earlyMins + " 分鐘";
+      else r.status = "正常";
+      return r;
+    }
+    // ===== 核心演算結束 =====
+
+    var v68Settings = { rotationHolidayPay: true };
+    // 前端日別判定（與後端 v68DayTypeFor 相同規則）
+    function v68DayTypeFront(acc, dateStr, rec) {
+      var p = dateStr.split("-").map(Number), dow = new Date(p[0], p[1] - 1, p[2]).getDay();
+      var rotation = parseInt((acc && acc.monthlyOffDays) || 0, 10) > 0;
+      var scheduled = !!rec && (Number(rec.isScheduledLeave) === 1 || rec.status === "排休");
+      var isHol = allHolidays.some(function(h) { return normalizeDate(h.date) === dateStr; }) && (!rotation || v68Settings.rotationHolidayPay);
+      return attDayType(dow, isHol, rotation, scheduled);
+    }
+    // 取得某筆考勤的計算結果；待審核補卡回傳 pending:true 且不計入
+    function v68CalcFor(acc, rec) {
+      if (!rec) return null;
+      var st = String(rec.status || "");
+      if (st.indexOf("補打卡(待審核)") >= 0) return { pending: true };
+      var lt = v68LeaveTypeFront(st), h = Number(rec.leaveHours) || 0;
+      var partial = lt === "特休" && h > 0 && h < 8;
+      if (lt && !partial) return null;
+      var date = normalizeDate(rec.date);
+      var r = attDayCalc(rec.clockIn, rec.clockOut, acc.standardStart, acc.standardEnd, v68DayTypeFront(acc, date, rec), partial ? h * 60 : 0);
+      return r;
+    }
+    function v68LeaveTypeFront(s) {
+      s = String(s || "").trim();
+      if (!s) return "";
+      if (s === "排休") return "排休";
+      if (s.indexOf("特休") === 0) return "特休";
+      if (s.indexOf("曠工") >= 0) return "曠工";
+      if (s.indexOf("假") >= 0) return s;
+      return "";
+    }
+    function calculateWorkAndOvertime(cin, cout, s, e) { var r = attDayCalc(cin, cout, s, e, "workday", 0); r.otTier1 = r.ot1; r.otTier2 = r.ot2; return r; }
 
     // 🆕 升級 V6 彈性工時與補足判定月曆渲染 (適配手機版視圖)
     function renderCalendar() {
@@ -1843,13 +1891,12 @@
         } else if (hasClock) {
           var bgBadge = "bg-emerald-500";
           var statusTxt = dayRec.status || "正常";
-          var computed = calculateWorkAndOvertime(dayRec.clockIn, dayRec.clockOut, targetAcc.standardStart, targetAcc.standardEnd);
-          // 優先用新版 15 分鐘規則呈現；歷史打卡仍保留原始時間。
-          if (dayRec.clockIn && dayRec.clockOut) {
-            statusTxt = computed.isOffset ? "正常(遲到補足)" : computed.lateMins > 0 ? "遲到 " + computed.lateMins + " 分鐘" : "正常";
-          }
+          // V6.8：與薪資報表同一套核心演算（含早退、休息日／國定假日出勤）
+          var computed = v68CalcFor(targetAcc, dayRec) || attDayCalc("", "", "", "", "workday", 0);
+          if (dayRec.clockIn && dayRec.clockOut && computed.status) statusTxt = computed.status;
           if (computed.isOffset) bgBadge = "bg-teal-600";
-          else if (computed.lateMins > 0) bgBadge = "bg-amber-500";
+          else if (computed.lateMins > 0 || computed.earlyMins > 0) bgBadge = "bg-amber-500";
+          else if (computed.dayType && computed.dayType !== "workday") bgBadge = "bg-fuchsia-600";
 
           var incomplete = dateStr < todayStr && (!dayRec.clockIn || !dayRec.clockOut);
           badgeHtml = incomplete
@@ -1934,19 +1981,18 @@
         var hasClock = dayRec && (dayRec.clockIn || dayRec.clockOut);
         var hasLeave = currentStatus === "排休" || (dayRec && (dayRec.status.indexOf("假") !== -1 || (dayRec.leaveHours > 0 && dayRec.status !== "排休")));
 
-        if (dayRec) {
-          var computed = calculateWorkAndOvertime(dayRec.clockIn, dayRec.clockOut, targetAcc.standardStart, targetAcc.standardEnd);
-          if (!computed.isOffset && computed.lateMins > 0) {
+        var computed = v68CalcFor(targetAcc, dayRec);
+        if (computed && !computed.pending) {
+          if (computed.lateMins > 0 || computed.earlyMins > 0) {
             lateCount++;
-            lateMinsTotal += computed.lateMins;
+            lateMinsTotal += computed.lateMins + computed.earlyMins;
           }
-          otHoursTotal += (computed.otTier1 + computed.otTier2);
+          otHoursTotal += v68ExtraHoursFront(computed);
         }
 
+        // V6.8：只統計實際請假／排休，缺卡不再混入請假天數
         if (hasLeave) {
           leaveDaysCount += (dayRec && dayRec.leaveHours ? (dayRec.leaveHours / 8) : 1);
-        } else if (!hasClock && isWorkday && dateStr <= todayStr) {
-          leaveDaysCount += 1;
         }
       }
 
@@ -1965,7 +2011,7 @@
       var leaveBalance=allLeaveBalances.find(function(x){return x.username===targetUsername;});
       var initialDays=leaveBalance ? Number(leaveBalance.annualDays||0) : Number(targetAcc.specialLeaveDays||0);
       var totalHours=leaveBalance ? Number(leaveBalance.remainingHours||0) : initialDays*8;
-      if(elSplInit) elSplInit.innerText=leaveBalance && leaveBalance.hireDate ? `本期 ${initialDays}天` : `初始 ${initialDays}天`;
+      if(elSplInit) elSplInit.innerText=leaveBalance && leaveBalance.hireDate ? (leaveBalance.periodStart ? `本期 ${initialDays}天` : '未滿半年') : '未填到職日';
       if(elSpl) elSpl.innerText=totalHours.toFixed(1);
     }
 
@@ -1993,24 +2039,36 @@
       var targetAcc = allAccounts.find(a => a.username === targetUsername) || currentUser;
       var records = allAttendance.filter(r => r.username === targetUsername && r.date.indexOf(prefix) === 0);
 
-      var totalTier1 = 0;
-      var totalTier2 = 0;
-
-      records.forEach(r => {
-        var computed = calculateWorkAndOvertime(r.clockIn, r.clockOut, targetAcc.standardStart, targetAcc.standardEnd);
-        totalTier1 += computed.otTier1;
-        totalTier2 += computed.otTier2;
+      // V6.8：與後端薪資報表相同的分類與倍率
+      var hr = salary / 30 / 8, day = salary / 30;
+      var t = { ot1: 0, ot2: 0, r1: 0, r2: 0, r3: 0, holDays: 0, holOt1: 0, holOt2: 0 };
+      records.forEach(function(r) {
+        var c = v68CalcFor(targetAcc, r);
+        if (!c || c.pending) return;
+        t.ot1 += c.ot1; t.ot2 += c.ot2; t.r1 += c.rest1; t.r2 += c.rest2; t.r3 += c.rest3;
+        if (c.holWorked) t.holDays++; t.holOt1 += c.holOt1; t.holOt2 += c.holOt2;
       });
+      var amount1 = Math.round(t.ot1 * hr * 4 / 3);
+      var amount2 = Math.round(t.ot2 * hr * 5 / 3);
+      var restAmt = Math.round(t.r1 * hr * 4 / 3 + t.r2 * hr * 5 / 3 + t.r3 * hr * 8 / 3);
+      var holAmt = Math.round(t.holDays * day + t.holOt1 * hr * 4 / 3 + t.holOt2 * hr * 5 / 3);
+      var totalAmt = amount1 + amount2 + restAmt + holAmt;
 
-      var amount1 = Math.round(totalTier1 * (salary / 30 / 8) * 4 / 3);
-      var amount2 = Math.round(totalTier2 * (salary / 30 / 8) * 5 / 3);
-      var totalAmt = amount1 + amount2;
-
-      document.getElementById("lblOtTier1Hours").innerText = totalTier1.toFixed(1);
+      document.getElementById("lblOtTier1Hours").innerText = t.ot1.toFixed(1);
       document.getElementById("lblOtTier1Amount").innerText = amount1.toLocaleString();
-      document.getElementById("lblOtTier2Hours").innerText = totalTier2.toFixed(1);
+      document.getElementById("lblOtTier2Hours").innerText = t.ot2.toFixed(1);
       document.getElementById("lblOtTier2Amount").innerText = amount2.toLocaleString();
+      document.getElementById("lblRestHours").innerText = (t.r1 + t.r2 + t.r3).toFixed(1);
+      document.getElementById("lblRestAmount").innerText = restAmt.toLocaleString();
+      document.getElementById("lblHolDays").innerText = t.holDays;
+      document.getElementById("lblHolAmount").innerText = holAmt.toLocaleString();
       document.getElementById("lblOtTotalAmount").innerText = totalAmt.toLocaleString();
+    }
+    function v68ExtraHoursFront(c) {
+      if (!c || c.pending) return 0;
+      if (c.dayType === "workday") return c.ot1 + c.ot2;
+      if (c.dayType === "restday") return c.rest1 + c.rest2 + c.rest3;
+      return c.holHours + c.holOt1 + c.holOt2;
     }
 
     var v6PayrollData=null;
@@ -2020,7 +2078,19 @@
     var v63FullDataPromise=null;
     var v63SessionReady=false;
     function v6ApiUrl(query){return gasUrl+"?"+query+"&token="+encodeURIComponent(v6SessionToken);}
-    async function v6Call(query){var r=await fetch(v6ApiUrl(query),{cache:"no-store"});var d=await r.json();if(d.result!=="success")throw Error(d.message||"API 失敗");return d;}
+    async function v6Call(query){var r=await fetch(v6ApiUrl(query),{cache:"no-store"});var d=await r.json();
+      // V6.8：舊版後端不認得新功能時會回傳 {status:"online"}，改成明確提示需要重新部署
+      if(!d.result&&d.status==="online"){v68ShowVersionBanner("");throw Error("後端仍是舊版程式，不支援這個功能。請到 Apps Script「部署 → 管理部署作業 → 編輯 → 版本：新版本」重新部署。");}
+      if(d.result!=="success")throw Error(d.message||"API 失敗");return d;}
+    var V68_EXPECTED_API="6.8";
+    function v68ShowVersionBanner(got){
+      if(got===V68_EXPECTED_API)return;
+      var el=document.getElementById("v68VersionBanner");
+      if(!el){el=document.createElement("div");el.id="v68VersionBanner";el.setAttribute("role","alert");
+        el.className="fixed top-0 left-0 right-0 z-[300] bg-rose-600 text-white text-xs sm:text-sm font-bold px-4 py-2 text-center shadow";
+        document.body.appendChild(el);}
+      el.textContent="⚠ 後端版本不符（網頁 V"+V68_EXPECTED_API+"，後端 "+(got?"V"+got:"舊版")+"）。請在 Apps Script 用「管理部署作業 → 編輯 → 新版本」重新部署，否則部分功能與計算規則會不一致。";
+    }
     function v6Esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];});}
     function v6Money(v){return 'NT$ '+Math.round(v||0).toLocaleString('zh-TW');}
     function v6IsAdmin(){return currentUser&&String(currentUser.role).toLowerCase()==='admin';}
@@ -2069,7 +2139,7 @@
         root.innerHTML=markup;return;
       }
       var r=data.report;
-      var lines=[['資料庫月薪',r.baseSalary],['平日加班（前2小時）',r.otPay1],['平日加班（第3–4小時）',r.otPay2],['固定補貼',r.fixedAllowances],['非固定獎金',r.variableBonuses],['遲到／早退扣薪',-r.lateDeduction],['事假／曠工扣薪（'+r.fullDays+' 天）',-r.fullDeduction],['病假扣薪',-r.halfDeduction]];
+      var lines=[['資料庫月薪',r.baseSalary],['平日加班 前2小時（'+(r.otTier1Hours||0)+'h × 4/3）',r.otPay1],['平日加班 第3小時起（'+(r.otTier2Hours||0)+'h × 5/3）',r.otPay2],['休息日出勤（'+(r.restDayHours||0)+'h）',r.restDayPay||0],['國定假日／例假日出勤（'+(r.holidayWorkDays||0)+' 天）',r.holidayPay||0],['固定補貼',r.fixedAllowances],['非固定獎金',r.variableBonuses],['遲到／早退扣薪（'+((r.lateMinutes||0)+(r.earlyMinutes||0))+' 分）',-r.lateDeduction],['事假／曠工／超額病假扣薪（'+r.fullDays+' 天）',-r.fullDeduction],['病假'+((r.maternityHalfDays||0)?'／產假':'')+'半薪扣款（'+r.halfDays+' 天）',-r.halfDeduction]];
       (r.insurance.items||[]).forEach(function(i){if(i.employee)lines.push([i.name+'（員工負擔）',-i.employee]);});
       var markup='<div class="mb-3"><b>'+v6Esc(r.name)+'</b>｜'+v6Esc(r.yearMonth)+' 月｜<span class="font-bold text-indigo-700">底薪由帳號資料鎖定</span></div>';
       markup+='<div class="grid grid-cols-2 gap-2 mb-3"><div class="bg-indigo-50 rounded-xl p-3"><div class="text-xs text-slate-500">應發總額</div><div class="text-lg font-black">'+v6Money(r.gross)+'</div></div><div class="bg-emerald-50 rounded-xl p-3"><div class="text-xs text-slate-500">本月預估實領</div><div class="text-lg font-black text-emerald-700">'+v6Money(r.netSalary)+'</div></div></div>';
@@ -2078,7 +2148,7 @@
       markup+='</tbody></table><div class="font-extrabold text-right pt-3">實領 '+v6Money(r.netSalary)+'</div>';
       if(v6IsAdmin())markup+='<div class="mt-3 p-3 rounded-xl bg-slate-100 text-xs">雇主負擔：'+v6Money(r.insurance.employer)+'；公司總成本：<b>'+v6Money(r.employerCost)+'</b></div>';
       if(r.bonuses&&r.bonuses.length){markup+='<div class="mt-3 text-xs"><b>已計入的獎金／補貼：</b> '+r.bonuses.map(function(x){return v6Esc(x.title)+' '+v6Money(x.amount);}).join('、')+'</div>';}
-      if(r.missingClockDays&&r.missingClockDays.length)markup+=v64MissingClockAlert(r.missingClockDays.length,false);
+      if(r.missingClockDays&&r.missingClockDays.length)markup+=v64MissingClockAlert(r.missingClockDays.length,false);if(r.pendingClockDays&&r.pendingClockDays.length)markup+='<div role="alert" class="mt-3 p-3 rounded-xl border-2 border-purple-400 bg-purple-50 text-purple-900 text-sm font-bold">⏳ '+r.pendingClockDays.length+' 天補打卡待主管審核，尚未計入工時與加班：'+r.pendingClockDays.map(v6Esc).join('、')+'</div>';
       markup+='<p class="text-xs text-slate-500 mt-3">'+(r.warnings||[]).map(v6Esc).join('；')+'</p>';
       root.innerHTML=markup;
     }
@@ -2171,11 +2241,11 @@
     async function v6DeleteBonus(id){if(!v6IsAdmin()||!confirm('確定刪除這筆獎金？'))return;try{await v6Call('action=deletePayrollBonus&id='+encodeURIComponent(id));await generatePayrollReport();await v6RefreshBonuses();}catch(e){document.getElementById('v6PayrollStatus').textContent=e.message;}}
     function v61PrintRow(label,value,kind){return '<div class="pr-row"><span>'+v6Esc(label)+'</span><strong class="'+(kind||'')+'">'+(value<0?'− ':'+ ')+v6Money(Math.abs(value))+'</strong></div>';}
     function v61PrintPerson(r,includeCost){
-      var ot=(r.otPay1||0)+(r.otPay2||0),bonus=(r.fixedAllowances||0)+(r.variableBonuses||0);
+      var ot=(r.otPay1||0)+(r.otPay2||0)+(r.restDayPay||0)+(r.holidayPay||0),bonus=(r.fixedAllowances||0)+(r.variableBonuses||0);
       var deductions=(r.attendanceDeductions||0)+(r.insurance.employee||0);
       var html='<section class="pay-card"><div class="person-head"><div><div class="eyebrow">員工薪資明細</div><h2>'+v6Esc(r.name)+'</h2><small>'+v6Esc(r.yearMonth)+' ｜ 依資料庫月薪核算</small></div><div class="salary-main"><small>本月實領薪資</small><div>'+v6Money(r.netSalary)+'</div></div></div>';
       html+='<div class="three"><div><small>固定月薪</small><strong>'+v6Money(r.baseSalary)+'</strong></div><div><small>加薪／獎金與加班</small><strong class="positive">+ '+v6Money(ot+bonus)+'</strong></div><div><small>缺勤與法定扣款</small><strong class="negative">− '+v6Money(deductions)+'</strong></div></div>';
-      html+='<div class="detail-cols"><div class="detail"><h3>＋ 薪資加項</h3>'+v61PrintRow('資料庫月薪',r.baseSalary)+v61PrintRow('加班費',ot)+v61PrintRow('固定補貼',r.fixedAllowances||0)+v61PrintRow('非固定獎金',r.variableBonuses||0)+'</div>';
+      html+='<div class="detail-cols"><div class="detail"><h3>＋ 薪資加項</h3>'+v61PrintRow('資料庫月薪',r.baseSalary)+v61PrintRow('加班費（平日）',(r.otPay1||0)+(r.otPay2||0))+v61PrintRow('休息日出勤',r.restDayPay||0)+v61PrintRow('國定假日／例假日出勤',r.holidayPay||0)+v61PrintRow('固定補貼',r.fixedAllowances||0)+v61PrintRow('非固定獎金',r.variableBonuses||0)+'</div>';
       html+='<div class="detail"><h3>− 薪資扣項</h3>'+v61PrintRow('遲到／早退',-(r.lateDeduction||0),'negative')+v61PrintRow('事假／曠工',-(r.fullDeduction||0),'negative')+v61PrintRow('病假',-(r.halfDeduction||0),'negative');
       (r.insurance.items||[]).forEach(function(i){if(i.employee)html+=v61PrintRow(i.name,-i.employee,'negative');});html+='</div></div>';
       if(r.bonuses&&r.bonuses.length){html+='<div class="extra"><b>本月獎金明細</b>：'+r.bonuses.map(function(b){return v6Esc(b.title)+'（'+v6Money(b.amount)+'）';}).join('、')+'</div>';}
@@ -2199,7 +2269,7 @@
       var w=window.open('','_blank');if(!w){showCustomAlert('無法列印','請允許瀏覽器開啟新視窗','warning');return;}
       w.document.write('<!doctype html><html lang="zh-TW"><head><meta charset="utf-8"><title>'+v6Esc(v6SelectedMonth())+' 薪資明細</title><style>'+style+'</style></head><body>'+content+'</body></html>');w.document.close();w.focus();setTimeout(function(){w.print();},350);
     }
-    function v6ExportPayrollCsv(){if(!v6IsAdmin()||!v6PayrollData||v6PayrollData.scope!=='all')return;var rows=[['⚠ 出勤核對警示','待核對天數','月份','員工','本薪','加班費','固定補貼','非固定獎金','缺勤扣薪','員工保費與自提','實領','雇主保費與勞退','公司成本']];v6PayrollData.reports.forEach(function(r){var missing=(r.missingClockDays||[]).length;rows.push([missing?'⚠ 有 '+missing+' 天缺少打卡或請假紀錄，未直接視為曠工扣薪，需管理員核對。':'無待核對缺卡',missing,r.yearMonth,r.name,r.baseSalary,r.otPay1+r.otPay2,r.fixedAllowances,r.variableBonuses,r.attendanceDeductions,r.insurance.employee,r.netSalary,r.insurance.employer,r.employerCost]);});var csv='\ufeff'+rows.map(function(row){return row.map(function(v){return '"'+String(v).replace(/"/g,'""')+'"';}).join(',');}).join('\r\n');var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));a.download=v6SelectedMonth()+'_全員薪資與公司成本.csv';a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},1000);}
+    function v6ExportPayrollCsv(){if(!v6IsAdmin()||!v6PayrollData||v6PayrollData.scope!=='all')return;var rows=[['⚠ 出勤核對警示','待核對天數','月份','員工','本薪','加班與假日出勤','固定補貼','非固定獎金','缺勤扣薪','員工保費與自提','實領','雇主保費與勞退','公司成本']];v6PayrollData.reports.forEach(function(r){var missing=(r.missingClockDays||[]).length;rows.push([missing?'⚠ 有 '+missing+' 天缺少打卡或請假紀錄，未直接視為曠工扣薪，需管理員核對。':'無待核對缺卡',missing,r.yearMonth,r.name,r.baseSalary,r.otPay1+r.otPay2+(r.restDayPay||0)+(r.holidayPay||0),r.fixedAllowances,r.variableBonuses,r.attendanceDeductions,r.insurance.employee,r.netSalary,r.insurance.employer,r.employerCost]);});var csv='\ufeff'+rows.map(function(row){return row.map(function(v){return '"'+String(v).replace(/"/g,'""')+'"';}).join(',');}).join('\r\n');var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));a.download=v6SelectedMonth()+'_全員薪資與公司成本.csv';a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},1000);}
 
     async function submitMonthlyLeave(skipSchedule) {
       skipSchedule = skipSchedule === true;
@@ -2466,32 +2536,34 @@
       var maxOff = parseInt(acc.monthlyOffDays || 0, 10);
       var recs = {}; allAttendance.forEach(function(r) { if (r.username === username && String(r.date).slice(0, 7) === ym) recs[normalizeDate(r.date)] = r; });
       var hol = {}; allHolidays.forEach(function(h) { hol[normalizeDate(h.date)] = h.name; });
-      var s = { work: 0, late: 0, lateMin: 0, ot: 0, off: 0, missing: 0, absent: 0, leave: {} };
+      var s = { work: 0, late: 0, lateMin: 0, ot: 0, off: 0, missing: 0, absent: 0, pending: 0, leave: {} };
       var rows = "";
       v67MonthDays(ym).forEach(function(x) {
         var r = recs[x.date], status = r ? String(r.status || "") : "", work = "", ot = "";
         var isWeekendOff = maxOff === 0 && (x.dow === 0 || x.dow === 6 || hol[x.date]);
-        if (r && r.clockIn && r.clockOut) {
-          var c = calculateWorkAndOvertime(r.clockIn, r.clockOut, acc.standardStart, acc.standardEnd);
-          work = c.workHours; var otH = Math.round((c.otTier1 + c.otTier2) * 10) / 10; ot = otH || "";
+        var c = v68CalcFor(acc, r);
+        if (c && c.pending) { s.pending++; }
+        else if (r && r.clockIn && r.clockOut && c) {
+          work = c.workHours; var otH = Math.round(v68ExtraHoursFront(c) * 10) / 10; ot = otH || "";
           s.work++; s.ot += otH;
-          if (!/補打卡|補刷/.test(status)) status = c.isOffset ? "正常(遲到補足)" : c.lateMins > 0 ? "遲到/早退 " + c.lateMins + " 分" : "正常";
-          if (!c.isOffset && c.lateMins > 0) { s.late++; s.lateMin += c.lateMins; }
+          status = (/補刷/.test(status) ? "補刷｜" : "") + c.status;
+          if (c.lateMins > 0 || c.earlyMins > 0) { s.late++; s.lateMin += c.lateMins + c.earlyMins; }
+          if (v68LeaveTypeFront(r.status) === "特休") s.leave["特休"] = (s.leave["特休"] || 0) + (Number(r.leaveHours) || 0);
         } else if (status === "排休") { s.off++; }
         else if (status.indexOf("曠工") >= 0) { s.absent++; }
-        else if (/假|特休/.test(status)) { var h = Number(r.leaveHours) || 8; s.leave[status] = (s.leave[status] || 0) + h; }
+        else if (v68LeaveTypeFront(status)) { var h = Number(r.leaveHours) || 8, lk = v68LeaveTypeFront(status); s.leave[lk] = (s.leave[lk] || 0) + h; }
         else if (r && (r.clockIn || r.clockOut)) { if (x.date < today) { status = "缺" + (r.clockIn ? "下班" : "上班") + "卡"; s.missing++; } }
         else if (isWeekendOff) { status = hol[x.date] ? hol[x.date] : "休"; }
         else if (x.date < today && !status) { status = "缺打卡"; s.missing++; }
         var rowCls = (x.dow === 0 || x.dow === 6 || hol[x.date]) ? ' class="we"' : '';
-        var stCls = /缺|曠工|遲到/.test(status) ? "warn" : status === "排休" ? "pai" : /假|特休/.test(status) ? "lv" : "";
+        var stCls = /缺|曠工|遲到|早退|待審核/.test(status) ? "warn" : status === "排休" ? "pai" : /假|特休/.test(status) ? "lv" : "";
         rows += '<tr' + rowCls + '><td>' + x.date.slice(5) + '</td><td>' + V67_WEEK[x.dow] + '</td><td>' + esc(r && r.clockIn || "") + '</td><td>' + esc(r && r.clockOut || "") + '</td><td class="' + stCls + '">' + esc(status) + '</td><td>' + work + '</td><td>' + ot + '</td><td>' + (r && Number(r.leaveHours) ? r.leaveHours : "") + '</td><td class="l note">' + esc(r && r.notes || "") + '</td></tr>';
       });
       var bal = allLeaveBalances.find(function(x) { return x.username === username; });
       var leaveTxt = Object.keys(s.leave).map(function(k) { return k + " " + (s.leave[k] / 8).toFixed(1) + " 天"; }).join("、") || "無";
       var b = '<h1>' + ym + ' 個人考勤月報表</h1><div class="sub">' + esc(acc.name) + '（' + esc(acc.username) + '）｜表定 ' + esc(acc.standardStart || "09:00") + '–' + esc(acc.standardEnd || "18:00") + '｜' + (maxOff > 0 ? "輪休制（每月 " + maxOff + " 天）" : "週休二日") + '｜列印：' + new Date().toLocaleString("zh-TW") + '</div>';
-      b += '<div class="cards"><div><small>出勤天數</small><b>' + s.work + '</b></div><div><small>遲到/早退</small><b>' + s.late + ' 次 / ' + s.lateMin + ' 分</b></div><div><small>加班時數</small><b>' + s.ot.toFixed(1) + ' h</b></div><div><small>排休</small><b>' + s.off + (maxOff ? ' / ' + maxOff : '') + ' 天</b></div><div><small>缺卡待核對</small><b class="' + (s.missing ? "warn" : "") + '">' + s.missing + ' 天</b></div><div><small>曠工</small><b class="' + (s.absent ? "warn" : "") + '">' + s.absent + ' 天</b></div></div>';
-      b += '<div class="sub">請假：' + esc(leaveTxt) + (bal && !bal.error ? '｜特休剩餘 ' + Number(bal.remainingHours || 0).toFixed(1) + ' 小時' : '') + '</div>';
+      b += '<div class="cards"><div><small>出勤天數</small><b>' + s.work + '</b></div><div><small>遲到/早退</small><b>' + s.late + ' 次 / ' + s.lateMin + ' 分</b></div><div><small>加班／假日出勤</small><b>' + s.ot.toFixed(1) + ' h</b></div><div><small>排休</small><b>' + s.off + (maxOff ? ' / ' + maxOff : '') + ' 天</b></div><div><small>缺卡待核對</small><b class="' + (s.missing ? "warn" : "") + '">' + s.missing + ' 天</b></div><div><small>曠工</small><b class="' + (s.absent ? "warn" : "") + '">' + s.absent + ' 天</b></div></div>';
+      b += '<div class="sub">請假：' + esc(leaveTxt) + (bal && !bal.error ? '｜特休剩餘 ' + Number(bal.remainingHours || 0).toFixed(1) + ' 小時' : '') + (s.pending ? '｜補打卡待審核 ' + s.pending + ' 天（未計入）' : '') + '</div>';
       b += '<table><thead><tr><th>日期</th><th>星期</th><th>上班</th><th>下班</th><th>狀態</th><th>工時</th><th>加班</th><th>請假h</th><th class="l">備註</th></tr></thead><tbody>' + rows + '</tbody></table>';
       b += '<div class="sign"><div>員工簽名：</div><div>主管簽核：</div></div><div class="foot">本表依系統打卡與請假資料產生；缺卡不等於曠工，需經主管核定。加班時數未含主管核准程序，正式金額以薪資報表為準。</div>';
       var css = "@page{size:A4;margin:10mm}" + V67_PRINT_BASE + ".cards{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:8px}.cards div{border:1px solid #dce2eb;border-radius:8px;padding:6px}.cards small{display:block;color:#61708b;font-size:9px}.cards b{font-size:13px}.we td{background:#f6f7fa}.warn{color:#b91c1c;font-weight:800}.pai{color:#047857;font-weight:800}.lv{color:#4338ca;font-weight:800}.note{font-size:9.5px;max-width:200px;word-break:break-all}";
